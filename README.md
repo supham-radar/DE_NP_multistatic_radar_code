@@ -1,10 +1,12 @@
 # MATLAB code for "Detection Performance Optimization for Distributed Multistatic Radar in Dependent K-Distributed Clutter"
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24808244.svg)](https://doi.org/10.5281/zenodo.24808244)
+
 This package reproduces every numerical result of the paper: the design of the local thresholds by differential evolution (DE) with randomized Neyman–Pearson (NP) fusion, the common-threshold references (CT+K/N and CT+NP), the comparison with the competing solvers (PSO, CMA-ES, PBPO) and with an exhaustive search, the SCNR needed for PD = 0.80, the survey over random scenarios, the robustness to a wrong SCNR, and the CPU time of the design.
 
 Base MATLAB R2019a or later, no toolboxes, no compiled code. One entry point: `Run_Paper`.
 
-> **Citation.** If you use this code, please cite the paper and the archived code (Zenodo; the DOI is shown on the Zenodo record of this repository and in the paper). The license is MIT (file `LICENSE`).
+> **Citation.** If you use this code, please cite the paper and the archived code: Zenodo, DOI [10.5281/zenodo.24808244](https://doi.org/10.5281/zenodo.24808244) (all versions); version 1.0.0, used for the results of the paper: DOI [10.5281/zenodo.24808245](https://doi.org/10.5281/zenodo.24808245). The license is MIT (file `LICENSE`).
 >
 > **Status of this edition.** The self-test (`Run_Paper('test')`) and the trial run (`Run_Paper('smoke')`) are the first things to run on a new computer; see Section 1.
 
@@ -142,4 +144,11 @@ All numerical settings are in `Config_Paper.m`, with comments.
 
 ## 6. Citation and license
 
-Please cite the paper (reference to be added at publication) and the archived code on Zenodo (see the Zenodo record of this repository and `CITATION.cff`). License: MIT (file `LICENSE`).
+Please cite the paper (reference to be added at publication) and the archived code:
+
+> Pham DS, Pham VH, Ta CH (2026) Detection performance optimization for distributed multistatic radar in dependent K-distributed clutter, MATLAB code. Zenodo, version 1.0.0. https://doi.org/10.5281/zenodo.24808245
+
+- DOI of all versions (always resolves to the latest version): [10.5281/zenodo.24808244](https://doi.org/10.5281/zenodo.24808244)
+- DOI of version 1.0.0 (the code used for the results of the paper): [10.5281/zenodo.24808245](https://doi.org/10.5281/zenodo.24808245)
+
+See also `CITATION.cff` ("Cite this repository" on GitHub). License: MIT (file `LICENSE`).
