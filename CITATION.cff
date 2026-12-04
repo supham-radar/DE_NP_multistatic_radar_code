@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Detection performance optimization for distributed multistatic radar in dependent K-distributed clutter, MATLAB code"
+type: software
+authors:
+  - family-names: "Pham"
+    given-names: "Duc Su"
+    affiliation: "Le Quy Don Technical University, Hanoi, Vietnam"
+  - family-names: "Pham"
+    given-names: "Van Hung"
+    affiliation: "Le Quy Don Technical University, Hanoi, Vietnam"
+  - family-names: "Ta"
+    given-names: "Chi Hieu"
+    affiliation: "Le Quy Don Technical University, Hanoi, Vietnam"
+version: "1.0.0"
+date-released: "2026-12-04"
+license: MIT
+repository-code: "https://github.com/supham-radar/DE_NP_multistatic_radar_code"
+abstract: "MATLAB R2019a code that reproduces all tables and figures of the paper: differential-evolution design of local thresholds with randomized Neyman-Pearson fusion for a distributed multistatic radar in dependent K-distributed clutter."
+keywords:
+  - multistatic radar
+  - K-distributed clutter
+  - Gaussian copula
+  - differential evolution
+  - Neyman-Pearson fusion
