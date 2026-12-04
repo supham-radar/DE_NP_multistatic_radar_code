@@ -12,6 +12,14 @@ authors:
   - family-names: "Ta"
     given-names: "Chi Hieu"
     affiliation: "Le Quy Don Technical University, Hanoi, Vietnam"
+doi: "10.5281/zenodo.24808244"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24808244"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.24808245"
+    description: "DOI of version 1.0.0"
 version: "1.0.0"
 date-released: "2026-12-04"
 license: MIT
