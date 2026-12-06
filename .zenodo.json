@@ -1,20 +1,23 @@
 {
   "title": "Detection performance optimization for distributed multistatic radar in dependent K-distributed clutter: MATLAB code",
   "upload_type": "software",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "<p>MATLAB R2019a code that reproduces all tables and figures of the paper \"Detection Performance Optimization for Distributed Multistatic Radar in Dependent K-Distributed Clutter\": differential-evolution design of the local thresholds with randomized Neyman-Pearson fusion for a distributed multistatic radar in dependent K-distributed clutter (Gaussian copula), the common-threshold references, the competing solvers, the random-scenario survey, the SCNR-mismatch study and the CPU-time measurement.</p>",
   "creators": [
     {
       "name": "Pham, Duc Su",
-      "affiliation": "Le Quy Don Technical University, Hanoi, Vietnam"
+      "affiliation": "Le Quy Don Technical University, Hanoi, Vietnam",
+      "orcid": "0000-0001-5155-5389"
     },
     {
       "name": "Pham, Van Hung",
-      "affiliation": "Le Quy Don Technical University, Hanoi, Vietnam"
+      "affiliation": "Le Quy Don Technical University, Hanoi, Vietnam",
+      "orcid": "0000-0003-2872-3588"
     },
     {
       "name": "Ta, Chi Hieu",
-      "affiliation": "Le Quy Don Technical University, Hanoi, Vietnam"
+      "affiliation": "Le Quy Don Technical University, Hanoi, Vietnam",
+      "orcid": "0009-0004-4005-0421"
     }
   ],
   "license": "MIT",
