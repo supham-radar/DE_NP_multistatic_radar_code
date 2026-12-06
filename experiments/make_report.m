@@ -71,6 +71,8 @@ function output = make_report(cfg,destination)
 
     % mismatch: Figure 6
     written = copy_if(fullfile(root,'mismatch','mismatch.csv'),destination,'mismatch.csv',written);
+    written = copy_if(fullfile(root,'mismatch','mismatch_designs.csv'),destination, ...
+        'mismatch_designs.csv',written);
 
     % timing: Table 3
     timingDE = fullfile(root,'timing','timing_de.csv');

@@ -6,7 +6,7 @@ This package reproduces every numerical result of the paper: the design of the l
 
 Base MATLAB R2019a or later, no toolboxes, no compiled code. One entry point: `Run_Paper`.
 
-> **Citation.** If you use this code, please cite the paper and the archived code: Zenodo, DOI [10.5281/zenodo.24808244](https://doi.org/10.5281/zenodo.24808244) (all versions); version 1.0.0, used for the results of the paper: DOI [10.5281/zenodo.24808245](https://doi.org/10.5281/zenodo.24808245). The license is MIT (file `LICENSE`).
+> **Citation.** If you use this code, please cite the paper and the archived code: Zenodo, DOI [10.5281/zenodo.24808244](https://doi.org/10.5281/zenodo.24808244) (all versions; it resolves to the latest version). The results of the paper were produced with version 1.0.1. The license is MIT (file `LICENSE`).
 >
 > **Status of this edition.** The self-test (`Run_Paper('test')`) and the trial run (`Run_Paper('smoke')`) are the first things to run on a new computer; see Section 1.
 
@@ -54,7 +54,7 @@ A stage that was interrupted can simply be called again: finished runs and scena
 | Table 1 (solvers against the best known PD) | `Run_Paper('solvers')`, `Run_Paper('exhaustive')` | `solvers/table1.csv`, `solvers/solver_runs.csv`, `exhaustive/exhaustive.csv` |
 | Convergence curves, larger budget (Section 4.2) | `Run_Paper('solvers')`, `Run_Paper('budget')` | `solvers/<case>/alpha_*/convergence.csv`, `budget/` |
 | Figure 5 (random G1 scenarios) | `Run_Paper('random')` | `random/random_N5.csv`, `random/random_N10.csv` |
-| Figure 6 (mismatch of the SCNR) | `Run_Paper('mismatch')` | `mismatch/mismatch.csv` |
+| Figure 6 (mismatch of the SCNR) | `Run_Paper('mismatch')` | `mismatch/mismatch.csv`, `mismatch/mismatch_designs.csv` |
 | Table 3 (CPU time) | `Run_Paper('timing')` | `timing/timing_de.csv`, `timing/timing_counting_repeated.csv`, `timing/timing_platform.json` |
 | Checks of the final designs | `Run_Paper('audit')` | `audit/endpoint_audit.csv`, `audit/audit_summary.csv` |
 | All tables and figure data in one folder | `Run_Paper('report')` | `report/` (small CSV files, quick-look PDFs) |
@@ -119,7 +119,7 @@ The scenarios are in `model/paper_cases.json` (N = 5 and 10, G1; N = 5, G2). SCN
 
 **Random scenarios (Figure 5).** Scenario k of N receivers is generated from the seed `20260 + 1000·N + k` (`model/random_g1_scenario.m`): shape parameters ν log-uniform in [0.5, 100], SCNR spread U[0, 12] dB, ρ0 ∈ [0.3, 0.9], ρ1 ∈ [0.1, ρ0], CNR 10. The SCNR for PD = 0.80 is found by secant steps in logit(PD) for CT+NP and CT+K/N (tolerance 2·10⁻⁴) and, for DE+NP, with one DE run (seed 101) per trial SCNR, interpolated between the two trials nearest to 0.80.
 
-**Mismatch (Figure 6).** The designs obtained at the operating point are kept (thresholds and fusion rule); the SCNR of all receivers is shifted by δ = −6, −4.5, …, +6 dB; PFA does not change, PD is evaluated again.
+**Mismatch (Figure 6).** The designs obtained at the operating point are kept (thresholds and fusion rule); the SCNR of all receivers is shifted by δ = −6, −4.5, …, +6 dB; PFA does not change, PD is evaluated again. Before the shift, every design is checked with `paper_postcheck` at the design SCNR; a common-threshold design that does not meet PFA guard ≤ α0 in this check is given the smallest common threshold that meets it (version 1.0.1; the original and the used thresholds are in `mismatch_designs.csv`).
 
 All numerical settings are in `Config_Paper.m`, with comments.
 
@@ -146,9 +146,14 @@ All numerical settings are in `Config_Paper.m`, with comments.
 
 Please cite the paper (reference to be added at publication) and the archived code:
 
-> Pham DS, Pham VH, Ta CH (2026) Detection performance optimization for distributed multistatic radar in dependent K-distributed clutter, MATLAB code. Zenodo, version 1.0.0. https://doi.org/10.5281/zenodo.24808245
+> Pham DS, Pham VH, Ta CH (2026) Detection performance optimization for distributed multistatic radar in dependent K-distributed clutter, MATLAB code. Zenodo, version 1.0.1. https://doi.org/10.5281/zenodo.24808244
 
 - DOI of all versions (always resolves to the latest version): [10.5281/zenodo.24808244](https://doi.org/10.5281/zenodo.24808244)
-- DOI of version 1.0.0 (the code used for the results of the paper): [10.5281/zenodo.24808245](https://doi.org/10.5281/zenodo.24808245)
+- The DOI of each version is listed on the Zenodo record (version 1.0.0: [10.5281/zenodo.24808245](https://doi.org/10.5281/zenodo.24808245)). The results of the paper were produced with version 1.0.1.
 
 See also `CITATION.cff` ("Cite this repository" on GitHub). License: MIT (file `LICENSE`).
+
+## 7. Version history
+
+* **1.0.1** – `Run_Paper('mismatch')` (Figure 6) checks every design with `paper_postcheck` at the design SCNR before the SCNR is shifted. The common-threshold references of the G1 scenarios are calibrated with the deterministic G1 check of `calibrate_baselines`; in version 1.0.0 the CT+K/N design for N = 10, G1 exceeded the acceptance criterion of `paper_postcheck` by 0.04 %. Such a design now gets the smallest common threshold that meets the criterion, and `mismatch_designs.csv` lists the original and the used thresholds. The other stages are unchanged.
+* **1.0.0** – first release.

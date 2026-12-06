@@ -10,6 +10,15 @@ function output = run_mismatch_experiment(cfg)
 %   re-evaluated, by the independent check paper_postcheck. Output: mismatch.csv with, for every
 %   scenario, scheme and shift, the mean, standard deviation, minimum and maximum of PD
 %   over the designs of the scheme.
+%
+%   Acceptance check (version 1.0.1). The common-threshold references of the G1 scenarios are
+%   calibrated with the deterministic G1 check of calibrate_baselines, whereas this stage checks
+%   every design with paper_postcheck. Before the SCNR is shifted, every design is therefore
+%   checked with paper_postcheck at the design SCNR. If a common-threshold design does not meet
+%   the acceptance criterion PFA guard <= alpha0 there, its common threshold is raised to the
+%   smallest value that meets it (bisection), and this design is used at every shift. A DE+NP
+%   design that does not meet the criterion stops the stage. The original and the used
+%   thresholds and guards are written to mismatch_designs.csv.
 
     destination = cfg.output_dir;
     if ~isfolder(destination), mkdir(destination); end
@@ -18,6 +27,10 @@ function output = run_mismatch_experiment(cfg)
     names = {'scenario','alpha','design_scnr_max_db','shift_db','scheme','n_designs', ...
         'pd_mean','pd_sd','pd_min','pd_max','pfa_guard_over_alpha_max','all_valid'};
     rows = cell(0,numel(names));
+    designNames = {'scenario','alpha','scheme','design','lambda_common_original', ...
+        'lambda_common_used','threshold_increase_percent','pfa_guard_over_alpha_original', ...
+        'pfa_guard_over_alpha_used','adjusted'};
+    designRows = cell(0,numel(designNames));
     localOptions = cfg.model.local;
     localOptions.gridSize = 3;          % only the direct adaptive tails are needed
     for caseIdx = 1:numel(cfg.case_ids)
@@ -43,6 +56,9 @@ function output = run_mismatch_experiment(cfg)
         [~,records] = run_main_experiment(search);
         reference = cached_references(cfg,s);
         designs = collect_designs(s,records,reference);
+        [designs,checkRows] = enforce_acceptance(name,s,designs,localOptions,alpha0,verify);
+        designRows = [designRows; checkRows]; %#ok<AGROW>
+        write_results_csv(fullfile(destination,'mismatch_designs.csv'),designNames,designRows);
         schemes = unique({designs.scheme},'stable');
 
         for shift = shifts
@@ -75,6 +91,80 @@ function output = run_mismatch_experiment(cfg)
     end
     output = struct('output_dir',destination,'csv_file',fullfile(destination,'mismatch.csv'), ...
         'n_rows',size(rows,1));
+end
+
+function [designs,rows] = enforce_acceptance(name,s,designs,localOptions,alpha0,verify)
+%ENFORCE_ACCEPTANCE Check every design with paper_postcheck at the design SCNR.
+%   PFA does not depend on the SCNR, so a design that passes here passes at every shift.
+%   A common-threshold design that fails gets the smallest common threshold that passes.
+    local = local_detection(s.nu,s.scnr,s.cnr_linear,localOptions);
+    rows = cell(numel(designs),10);
+    for j = 1:numel(designs)
+        d = designs(j);
+        guard0 = design_guard(local,s,alpha0,verify,d.lambda,d.delta);
+        isCommon = ~strcmp(d.scheme,'DE+NP');
+        lambda0 = NaN;
+        used = NaN;
+        guard1 = guard0;
+        if isCommon
+            lambda0 = d.lambda(1);
+            used = lambda0;
+        end
+        adjusted = false;
+        if guard0 > alpha0
+            if ~isCommon
+                error('run_mismatch_experiment:DesignCheck', ...
+                    '%s: a DE+NP design does not pass the check (guard/alpha %.6f).', ...
+                    name,guard0/alpha0);
+            end
+            [used,guard1] = raise_common_threshold(local,s,alpha0,verify,lambda0,d.delta);
+            designs(j).lambda = repmat(used,1,s.n);
+            adjusted = true;
+            fprintf(['%s %s: guard/alpha %.6f at the calibrated threshold %.9g; ', ...
+                'threshold raised by %.4f %% to %.9g, guard/alpha %.6f.\n'], ...
+                name,d.scheme,guard0/alpha0,lambda0,100*(used/lambda0-1),used,guard1/alpha0);
+        end
+        rows(j,:) = {name,alpha0,d.scheme,j,lambda0,used,100*(used/lambda0-1), ...
+            guard0/alpha0,guard1/alpha0,double(adjusted)};
+    end
+end
+
+function [lambda,guard] = raise_common_threshold(local,s,alpha0,verify,lambda0,delta)
+%RAISE_COMMON_THRESHOLD Smallest common threshold above lambda0 whose check passes.
+    low = lambda0;
+    step = 1e-4;
+    high = NaN;
+    for i = 1:30
+        trial = lambda0*(1+step);
+        if design_guard(local,s,alpha0,verify,repmat(trial,1,s.n),delta) <= alpha0
+            high = trial;
+            break
+        end
+        low = trial;
+        step = 2*step;
+    end
+    assert(isfinite(high),'run_mismatch_experiment:Threshold', ...
+        'No common threshold that passes the check was found for %s.',s.scenario);
+    for i = 1:40
+        if high-low <= 1e-8*high
+            break
+        end
+        mid = 0.5*(low+high);
+        if design_guard(local,s,alpha0,verify,repmat(mid,1,s.n),delta) <= alpha0
+            high = mid;
+        else
+            low = mid;
+        end
+    end
+    lambda = high;
+    guard = design_guard(local,s,alpha0,verify,repmat(lambda,1,s.n),delta);
+end
+
+function guard = design_guard(local,s,alpha0,verify,lambda,delta)
+%DESIGN_GUARD PFA guard of a fixed design (thresholds and fusion rule) by paper_postcheck.
+    [p,q] = local.adaptive(lambda);
+    result = paper_postcheck(p,q,s.R0,s.R1,alpha0,verify,delta);
+    guard = result.pfa_guard;
 end
 
 function designs = collect_designs(s,records,reference)
